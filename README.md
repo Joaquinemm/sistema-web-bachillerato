@@ -18,7 +18,7 @@ Aplicación web para gestionar la inscripción de estudiantes de bachillerato, c
 - Node.js 20 o superior
 - npm 10 o superior
 - Un proyecto de Supabase configurado
-- Edge Functions `login-cedula` y `recuperar-representante` desplegadas
+- Edge Functions `login-cedula`, `recuperar-representante` y `admin-usuarios` desplegadas
 
 ## Configuración local
 
@@ -72,6 +72,7 @@ Las funciones están en `supabase/functions`:
 
 - `login-cedula`
 - `recuperar-representante`
+- `admin-usuarios`
 
 Instrucciones de despliegue en [`supabase/functions/README.md`](supabase/functions/README.md).
 
@@ -138,15 +139,15 @@ src/
   layouts/      Layout principal con navegación
   lib/          Cliente de Supabase
   router/       Rutas y guards por rol
-  stores/       Estado de autenticación con Pinia
-  utils/        Utilidades compartidas
-  views/        Vistas de login, recuperación y paneles
+  stores/       Estado de autenticación, configuración académica y usuarios
+  utils/        Utilidades compartidas (fechas, errores, roles, cédula)
+  views/        Vistas de login, recuperación, paneles y administración
   App.vue       Componente raíz
   main.js       Punto de entrada
   style.css     Estilos globales
 
 supabase/
-  functions/    Edge Functions de autenticación y recuperación
+  functions/    Edge Functions de autenticación y gestión de usuarios
 ```
 
 ## Estado actual
@@ -162,4 +163,11 @@ supabase/
   - Recuperación de contraseña para representantes.
   - Recuperación por correo para validador, coordinador y administrador.
   - Pantalla de nueva contraseña para enlaces de recuperación.
-- Sprint 2 pendiente: períodos académicos, ventanas de inscripción y secciones.
+- Sprint 2 completado:
+  - CRUD de períodos académicos y activación exclusiva.
+  - Ventana de inscripción ordinaria editable.
+  - Ventana de emergencia de 24 a 72 horas con motivo obligatorio.
+  - Generación de secciones A–E por año y supervisión de cupos.
+  - Edición de la capacidad de cada sección.
+  - Gestión de usuarios: creación, roles, activación y restablecimiento de contraseña.
+- Sprint 3 pendiente: registro de estudiantes e inscripciones por parte del representante.

@@ -61,6 +61,30 @@ const router = createRouter({
           component: () => import('@/views/PanelView.vue'),
           meta: { roles: ['administrador'] },
         },
+        {
+          path: 'administrador/periodos',
+          name: 'admin-periodos',
+          component: () => import('@/views/admin/PeriodosView.vue'),
+          meta: { roles: ['administrador'] },
+        },
+        {
+          path: 'administrador/periodos/:periodoId/ventanas',
+          name: 'admin-ventanas',
+          component: () => import('@/views/admin/VentanasView.vue'),
+          meta: { roles: ['administrador'] },
+        },
+        {
+          path: 'administrador/secciones',
+          name: 'admin-secciones',
+          component: () => import('@/views/admin/SeccionesView.vue'),
+          meta: { roles: ['administrador'] },
+        },
+        {
+          path: 'administrador/usuarios',
+          name: 'admin-usuarios',
+          component: () => import('@/views/admin/UsuariosView.vue'),
+          meta: { roles: ['administrador'] },
+        },
       ],
     },
     {

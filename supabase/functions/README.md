@@ -48,6 +48,29 @@ Con CLI:
 supabase functions deploy recuperar-representante --no-verify-jwt
 ```
 
+## admin-usuarios
+
+Permite que un administrador cree usuarios y restablezca contraseñas usando la Admin API. La función valida el JWT del solicitante y comprueba que su perfil tenga `rol = 'administrador'` y `activo = true`.
+
+- Acción `crear`: recibe `{ accion, correo, password, cedula, nombres, apellidos, telefono, rol }`.
+- Acción `restablecer-password`: recibe `{ accion, usuario_id, password }`.
+- Crea la cuenta confirmada y asigna el rol elegido (`representante`, `validador`, `coordinador` o `administrador`).
+- Si el rol no se puede asignar después de crear la cuenta, elimina el usuario recién creado.
+
+Despliegue desde el Dashboard:
+
+1. Edge Functions → Create function.
+2. Nombre: `admin-usuarios`.
+3. Pega el contenido de `supabase/functions/admin-usuarios/index.ts`.
+4. Deja **Verify JWT** activado.
+5. Deploy.
+
+Con CLI:
+
+```bash
+supabase functions deploy admin-usuarios
+```
+
 ## Variables de entorno
 
 En Supabase alojado, las funciones reciben automáticamente:

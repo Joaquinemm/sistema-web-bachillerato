@@ -67,21 +67,21 @@ const MODULOS = {
       title: 'Períodos y ventanas',
       description:
         'Configura el período activo, la ventana ordinaria y la ventana de emergencia.',
-      sprint: 'Sprint 2',
+      to: '/app/administrador/periodos',
     },
     {
       icon: 'mdi-account-cog',
       title: 'Usuarios y roles',
       description:
         'Administra usuarios, roles y estados de acceso.',
-      sprint: 'Sprint 2',
+      to: '/app/administrador/usuarios',
     },
     {
       icon: 'mdi-seat',
       title: 'Secciones y cupos',
       description:
         'Genera las secciones A–E y supervisa la ocupación.',
-      sprint: 'Sprint 2',
+      to: '/app/administrador/secciones',
     },
   ],
 }
@@ -130,9 +130,15 @@ const saludo = computed(() => {
       type="info"
       variant="tonal"
     >
-      Sprint 1 completado: autenticación por cédula, sesión, recuperación y
-      navegación por roles. Los módulos de abajo se habilitarán en los
-      siguientes sprints.
+      <template v-if="auth.rol === 'administrador'">
+        Sprint 2 completado: ya puedes configurar períodos, ventanas de
+        inscripción, secciones y usuarios.
+      </template>
+      <template v-else>
+        Sprint 1 completado: autenticación por cédula, sesión, recuperación y
+        navegación por roles. Los módulos de abajo se habilitarán en los
+        siguientes sprints.
+      </template>
     </v-alert>
 
     <v-row v-if="modulos.length">
@@ -168,7 +174,19 @@ const saludo = computed(() => {
           </v-card-text>
 
           <v-card-actions class="px-4 pb-4">
+            <v-btn
+              v-if="modulo.to"
+              append-icon="mdi-arrow-right"
+              color="primary"
+              size="small"
+              :to="modulo.to"
+              variant="tonal"
+            >
+              Abrir
+            </v-btn>
+
             <v-chip
+              v-else
               color="grey"
               size="small"
               variant="tonal"

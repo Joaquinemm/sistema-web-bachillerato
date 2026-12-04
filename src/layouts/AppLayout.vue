@@ -23,13 +23,38 @@ const iniciales = computed(() => {
   return valor.toUpperCase() || 'U'
 })
 
-const menuItems = computed(() => [
-  {
-    title: 'Panel principal',
-    icon: 'mdi-view-dashboard',
-    to: auth.rutaInicio,
-  },
-])
+const menuItems = computed(() => {
+  const items = [
+    {
+      title: 'Panel principal',
+      icon: 'mdi-view-dashboard',
+      to: auth.rutaInicio,
+      exact: true,
+    },
+  ]
+
+  if (auth.rol === 'administrador') {
+    items.push(
+      {
+        title: 'Períodos y ventanas',
+        icon: 'mdi-calendar-cog',
+        to: '/app/administrador/periodos',
+      },
+      {
+        title: 'Secciones y cupos',
+        icon: 'mdi-seat',
+        to: '/app/administrador/secciones',
+      },
+      {
+        title: 'Usuarios y roles',
+        icon: 'mdi-account-cog',
+        to: '/app/administrador/usuarios',
+      },
+    )
+  }
+
+  return items
+})
 
 function seleccionarMenu() {
   if (mobile.value) {
@@ -79,10 +104,10 @@ async function cerrarSesion() {
       <v-list-item
         v-for="item in menuItems"
         :key="item.to"
+        :exact="item.exact"
         :prepend-icon="item.icon"
         :title="item.title"
         :to="item.to"
-        exact
         @click="seleccionarMenu"
       />
     </v-list>

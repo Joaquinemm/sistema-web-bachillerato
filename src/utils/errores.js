@@ -1,0 +1,104 @@
+const MENSAJES_CODIGO = Object.freeze({
+  '23505': 'Ya existe un registro con esos datos.',
+  '23503': 'No se puede completar la operación porque el registro está en uso.',
+  '23514': 'Los datos no cumplen una regla de validación.',
+  '23P01': 'La ventana se solapa con otra ventana existente del mismo período.',
+  '42501': 'No tienes permisos para realizar esta acción.',
+  PGRST116: 'No se encontró el registro solicitado.',
+})
+
+const MENSAJES_REGLA = Object.freeze({
+  NO_AUTORIZADO: 'No tienes permisos para realizar esta acción.',
+  NO_PUEDES_CAMBIAR_TU_ACCESO:
+    'No puedes quitarte el rol de administrador ni desactivar tu propia cuenta.',
+  ULTIMO_ADMINISTRADOR:
+    'Debe existir al menos un administrador activo en el sistema.',
+  USUARIO_NO_EXISTE: 'El usuario indicado no existe.',
+  ESTADO_OBLIGATORIO: 'Debes indicar si el usuario está activo.',
+  PERIODO_NO_EXISTE: 'El período académico no existe.',
+  PERIODO_NO_ACTIVO:
+    'El período académico debe estar activo para realizar esta operación.',
+  ANIO_FUERA_DEL_PERIODO:
+    'El año escolar supera el último año configurado en el período.',
+  DURACION_INVALIDA:
+    'La ventana de emergencia debe durar entre 24 y 72 horas.',
+  MOTIVO_OBLIGATORIO:
+    'El motivo de la ventana de emergencia es obligatorio (mínimo 10 caracteres).',
+  MOTIVO_EMERGENCIA_OBLIGATORIO:
+    'El motivo de la ventana de emergencia es obligatorio (mínimo 10 caracteres).',
+  DURACION_EMERGENCIA_INVALIDA:
+    'La ventana de emergencia debe durar entre 24 y 72 horas.',
+  SIN_VENTANA_ORDINARIA:
+    'Primero debes crear la ventana de inscripción ordinaria.',
+  DEBE_INICIAR_TRAS_CIERRE:
+    'La ventana de emergencia debe iniciar después del cierre de la ventana ordinaria.',
+  EMERGENCIA_DEBE_INICIAR_TRAS_CIERRE:
+    'La ventana de emergencia debe iniciar después del cierre de la ventana ordinaria.',
+  YA_EXISTE_VENTANA_EMERGENCIA:
+    'Ya existe una ventana de emergencia para este período.',
+  CAMPO_PROTEGIDO: 'No puedes modificar ese campo directamente.',
+  CAMPO_PROTEGIDO_SOLO_RPC:
+    'Ese cambio debe realizarse mediante la acción correspondiente.',
+})
+
+/**
+ * Extrae un mensaje legible de un error de Supabase o de una Edge Function.
+ * @param {unknown} error
+ * @param {string} [mensajePorDefecto]
+ * @returns {string}
+ */
+export function mensajeError(
+  error,
+  mensajePorDefecto = 'No se pudo completar la operación.',
+) {
+  const mensaje = String(error?.message ?? error ?? '').trim()
+
+  if (!mensaje) return mensajePorDefecto
+
+  for (const [clave, texto] of Object.entries(MENSAJES_REGLA)) {
+    if (mensaje.includes(clave)) {
+      return texto
+    }
+  }
+
+  if (mensaje.includes('duplicate key')) {
+    return MENSAJES_CODIGO['23505']
+  }
+
+  if (mensaje.includes('violates exclusion constraint')) {
+    return MENSAJES_CODIGO['23P01']
+  }
+
+  if (mensaje.includes('secciones_check')) {
+    return 'La capacidad no puede ser menor que la cantidad de estudiantes ya inscritos.'
+  }
+
+  const codigo = error?.code ?? error?.status
+
+  if (codigo && MENSAJES_CODIGO[codigo]) {
+    return MENSAJES_CODIGO[codigo]
+  }
+
+  return mensaje
+}
+
+/**
+ * Lee el mensaje de error que devuelve una Edge Function invocada con
+ * `supabase.functions.invoke`.
+ * @param {unknown} error
+ * @param {string} [mensajePorDefecto]
+ * @returns {Promise<string>}
+ */
+export async function leerMensajeFuncion(
+  error,
+  mensajePorDefecto = 'No se pudo completar la operación.',
+) {
+  try {
+    const respuesta = error?.context
+    const cuerpo = await respuesta?.json?.()
+
+    return cuerpo?.error || mensajePorDefecto
+  } catch {
+    return mensajePorDefecto
+  }
+}
