@@ -71,6 +71,54 @@ Con CLI:
 supabase functions deploy admin-usuarios
 ```
 
+## subir-documento
+
+Permite al representante subir un documento a una inscripción en estado borrador u observada.
+
+- Recibe `multipart/form-data` con: `file` (File), `inscripcion_id` (UUID), `tipo` (tipo_documento).
+- Valida: MIME (PDF/JPEG/PNG), tamaño ≤ 5 MB, SHA-256.
+- Sube a Storage bucket `documentos` (privado) en ruta `{user_id}/{inscripcion_id}/{tipo}/{sha256}_{original}`.
+- Ejecuta RPC `registrar_documento` (service_role) que versiona, marca vigente y registra metadatos.
+- Valida aplicabilidad: constancia primaria solo 1er año, notas colegio anterior solo nuevo ingreso 2do+.
+- Bloquea si inscripción no está en borrador u observada.
+
+Despliegue desde el Dashboard:
+
+1. Edge Functions → Create function.
+2. Nombre: `subir-documento`.
+3. Pega el contenido de `supabase/functions/subir-documento/index.ts`.
+4. Deja **Verify JWT** activado.
+5. Deploy.
+
+Con CLI:
+
+```bash
+supabase functions deploy subir-documento
+```
+
+## url-documento
+
+Genera una URL firmada (signed URL) para descargar/ver un documento.
+
+- Recibe JSON: `{ documento_id: UUID, expires_in?: number }` (default 3600s).
+- Verifica permisos: dueño del documento, o validador/coordinador/administrador.
+- Genera signed URL en bucket `documentos` con expiración configurable.
+- Devuelve `{ url, nombre_original, mime_type, expires_in }`.
+
+Despliegue desde el Dashboard:
+
+1. Edge Functions → Create function.
+2. Nombre: `url-documento`.
+3. Pega el contenido de `supabase/functions/url-documento/index.ts`.
+4. Deja **Verify JWT** activado.
+5. Deploy.
+
+Con CLI:
+
+```bash
+supabase functions deploy url-documento
+```
+
 ## Variables de entorno
 
 En Supabase alojado, las funciones reciben automáticamente:

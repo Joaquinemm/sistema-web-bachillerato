@@ -73,6 +73,8 @@ Las funciones están en `supabase/functions`:
 - `login-cedula`
 - `recuperar-representante`
 - `admin-usuarios`
+- `subir-documento`
+- `url-documento`
 
 Instrucciones de despliegue en [`supabase/functions/README.md`](supabase/functions/README.md).
 
@@ -189,4 +191,12 @@ supabase/
   - Envío de inscripción a revisión con validación de documentos obligatorios según año y tipo de ingreso.
   - Detalle de inscripción con estados, historial de cambios y lista de documentos requeridos.
   - Validación de documentos: cédula y partida de nacimiento del estudiante, cédula y foto del representante, foto del estudiante, constancia de primaria (solo 1er año), notas del colegio anterior (nuevo ingreso 2do año en adelante).
-- Sprint 4 pendiente: carga y gestión de documentos.
+- Sprint 4 completado:
+  - Subida de documentos (PDF, JPEG, PNG ≤ 5 MB) desde el detalle de inscripción.
+  - Validación MIME, tamaño, SHA-256 y versionado incremental automático.
+  - Reemplazo de documentos con historial de versiones (v1, v2, ...).
+  - Descarga vía URLs firmadas (1 hora) generadas por Edge Function.
+  - Validación de aplicabilidad por año y tipo de ingreso (constancia primaria solo 1er año, notas colegio anterior solo nuevo ingreso 2do+).
+  - Bloqueo en estados no editables (pendiente, inscrito, anulada).
+  - Edge Functions: `subir-documento` (FormData + Storage + RPC) y `url-documento` (signed URL).
+- Sprint 5 pendiente: revisión académica (validador/coordinador) y sorteo de sección.
