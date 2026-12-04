@@ -175,6 +175,40 @@ async function enviar() {
   }
 }
 
+async function reenviar() {
+  limpiarMensajes()
+
+  try {
+    await inscripcionesStore.reenviar(inscripcion.value.id)
+    exito.value = 'Inscripción reenviada a revisión.'
+    sincronizarForm()
+  } catch (e) {
+    error.value = e.message
+  }
+}
+
+async function descargarComprobante() {
+  limpiarMensajes()
+
+  try {
+    await inscripcionesStore.descargarComprobante(inscripcion.value.id)
+    exito.value = 'Comprobante descargado.'
+  } catch (e) {
+    error.value = e.message
+  }
+}
+
+async function descargarCarnet() {
+  limpiarMensajes()
+
+  try {
+    await inscripcionesStore.descargarCarnet(inscripcion.value.id)
+    exito.value = 'Carné descargado.'
+  } catch (e) {
+    error.value = e.message
+  }
+}
+
 function volver() {
   router.push({ name: 'representante-inscripciones' })
 }
@@ -461,6 +495,43 @@ watch(
                 @click="enviar"
               >
                 Enviar a revisión
+              </v-btn>
+
+              <v-btn
+                v-if="inscripcion.estado === 'observada'"
+                color="warning"
+                :loading="inscripcionesStore.guardando"
+                prepend-icon="mdi-send-check"
+                variant="tonal"
+                @click="reenviar"
+              >
+                Reenviar a revisión
+              </v-btn>
+            </v-card-actions>
+
+            <v-card-actions
+              class="flex-wrap ga-2 px-4 pb-4"
+            >
+              <v-btn
+                v-if="inscripcion.codigo_comprobante"
+                color="primary"
+                :loading="inscripcionesStore.guardando"
+                prepend-icon="mdi-file-download"
+                variant="tonal"
+                @click="descargarComprobante"
+              >
+                Descargar comprobante
+              </v-btn>
+
+              <v-btn
+                v-if="inscripcion.estado === 'inscrito'"
+                color="secondary"
+                :loading="inscripcionesStore.guardando"
+                prepend-icon="mdi-id-card"
+                variant="tonal"
+                @click="descargarCarnet"
+              >
+                Descargar carné
               </v-btn>
             </v-card-actions>
           </v-card>

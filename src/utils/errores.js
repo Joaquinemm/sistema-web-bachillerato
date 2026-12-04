@@ -39,6 +39,10 @@ const MENSAJES_REGLA = Object.freeze({
     'El colegio anterior es obligatorio para nuevo ingreso de 2do año en adelante.',
   REPRESENTANTE_INCONSISTENTE:
     'El representante de la inscripción no coincide con el estudiante.',
+  SOLO_OBSERVADAS:
+    'Solo las inscripciones observadas pueden reenviarse.',
+  INSCRIPCION_NO_ENCONTRADA_O_NO_INSCRITA:
+    'La inscripción no existe o no está en estado inscrito.',
   PERIODO_NO_EXISTE: 'El período académico no existe.',
   PERIODO_NO_ACTIVO:
     'El período académico debe estar activo para realizar esta operación.',

@@ -205,4 +205,14 @@ supabase/
   - Store unificado `validador` con RPCs: `asignar_seccion_aleatoria`, `observar_inscripcion`, `aprobar_academico`, `rechazar_academico`, `cambiar_seccion`, `obtenerSeccionesDisponibles`.
   - Vistas: `InscripcionesPendientesView`, `SorteoSeccionView` (validador); `RevisionAcademicaView`, `CambioSeccionView`, `SeccionesCuposView` (coordinador).
   - Menú lateral y Panel actualizados para ambos roles.
-- Sprint 6 pendiente: generación de PDFs (comprobante y carnet) y anulación de inscripciones.
+- Sprint 6 completado:
+  - **Reenvío de inscripciones observadas**: el representante puede corregir y reenviar a revisión (valida documentos obligatorios).
+  - **Anulación de inscripciones**: validador/coordinador/admin pueden anular con motivo ≥10 chars (restaura cupos, solo admin anula inscritos).
+  - **Generación de PDFs** (jsPDF + jspdf-autotable):
+    - **Comprobante de inscripción**: datos del estudiante, inscripción, período, sección, representante, código.
+    - **Carné de estudiante** (formato tarjeta CR80): foto placeholder, datos personales, período, sección, código.
+  - **Descarga de PDFs** integrada en el detalle de inscripción (botones visibles según estado/rol).
+  - **RPCs**: `reenviar_inscripcion`, `anular_inscripcion`, `obtener_datos_comprobante`, `obtener_datos_carnet`.
+  - **Anulación** disponible en listas de validador y coordinador (menú contextual).
+  - **Botones PDF** en detalle de inscripción (comprobante si tiene código, carné solo si estado = inscrito).
+- Sprint 7 pendiente: notificaciones por correo/push, dashboard analítico y reportes.

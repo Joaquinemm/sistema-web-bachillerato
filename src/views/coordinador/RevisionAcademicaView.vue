@@ -91,6 +91,27 @@ async function rechazar(inscripcion) {
   }
 }
 
+async function anular(inscripcion) {
+  const motivo = prompt('Motivo de la anulación (mín. 10 caracteres):')
+  if (!motivo || motivo.trim().length < 10) {
+    error.value = 'El motivo es obligatorio (mínimo 10 caracteres).'
+    return
+  }
+
+  if (!confirm('¿Está seguro de anular esta inscripción? Esta acción no se puede deshacer.')) {
+    return
+  }
+
+  limpiarMensajes()
+  try {
+    await validadorStore.anular(inscripcion.id, motivo.trim())
+    exito.value = 'Inscripción anulada correctamente.'
+    await cargar()
+  } catch (e) {
+    error.value = e.message
+  }
+}
+
 onMounted(() => {
   cargar()
 })
@@ -200,6 +221,12 @@ watch([filtroEstadoAcademico, filtroAnio], cargar)
                       prepend-icon="mdi-close-circle"
                       title="Rechazar"
                       @click="rechazar(inscripcion)"
+                    />
+                    <v-list-item
+                      v-if="['pendiente', 'observada', 'inscrito'].includes(inscripcion.estado)"
+                      prepend-icon="mdi-cancel"
+                      title="Anular"
+                      @click="anular(inscripcion)"
                     />
                   </v-list>
                 </v-menu>

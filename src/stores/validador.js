@@ -278,6 +278,39 @@ export const useValidadorStore = defineStore('validador', {
     },
 
     /**
+     * Anula una inscripción (validador/admin).
+     * @param {string} inscripcionId
+     * @param {string} motivo
+     * @returns {Promise<Object>}
+     */
+    async anular(inscripcionId, motivo) {
+      this.guardando = true
+
+      try {
+        const { data, error } = await supabase.rpc('anular_inscripcion', {
+          p_id: inscripcionId,
+          p_motivo: motivo,
+        })
+
+        if (error) throw error
+
+        const idx = this.inscripciones.findIndex((i) => i.id === inscripcionId)
+        if (idx >= 0) {
+          this.inscripciones[idx] = { ...this.inscripciones[idx], ...data }
+        }
+        if (this.actual?.id === inscripcionId) {
+          this.actual = { ...this.actual, ...data }
+        }
+
+        return data
+      } catch (error) {
+        lanzar(error)
+      } finally {
+        this.guardando = false
+      }
+    },
+
+    /**
      * Obtiene secciones disponibles para un año y período.
      * @param {string} periodoId
      * @param {number} anioEscolar

@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { supabase } from '@/lib/supabase'
 import { mensajeError } from '@/utils/errores'
+import { generarComprobantePDF, generarCarnetPDF, descargarPDF } from '@/utils/pdf'
 
 const CAMPOS_INSCRIPCION =
   'id, estudiante_id, periodo_id, representante_id, anio_escolar, tipo_ingreso, colegio_anterior, estado, estado_academico, seccion_id, codigo_comprobante, motivo_observacion, motivo_rechazo_academico, validado_at, created_at, updated_at, ' +
@@ -226,6 +227,119 @@ export const useInscripcionesStore = defineStore('inscripciones', {
       } finally {
         this.guardando = false
       }
+    },
+
+    /**
+     * Reenvía una inscripción observada a estado pendiente (representante).
+     * @param {string} inscripcionId
+     * @returns {Promise<Record<string, unknown>>}
+     */
+    async reenviar(inscripcionId) {
+      this.guardando = true
+
+      try {
+        const { data, error } = await supabase.rpc('reenviar_inscripcion', {
+          p_id: inscripcionId,
+        })
+
+        if (error) throw error
+
+        await this.cargarDetalle(inscripcionId)
+        return data
+      } catch (error) {
+        lanzar(error)
+      } finally {
+        this.guardando = false
+      }
+    },
+
+    /**
+     * Anula una inscripción (validador/admin).
+     * @param {string} inscripcionId
+     * @param {string} motivo
+     * @returns {Promise<Record<string, unknown>>}
+     */
+    async anular(inscripcionId, motivo) {
+      this.guardando = true
+
+      try {
+        const { data, error } = await supabase.rpc('anular_inscripcion', {
+          p_id: inscripcionId,
+          p_motivo: motivo,
+        })
+
+        if (error) throw error
+
+        await this.cargarDetalle(inscripcionId)
+        return data
+      } catch (error) {
+        lanzar(error)
+      } finally {
+        this.guardando = false
+      }
+    },
+
+    /**
+     * Obtiene datos para generar el comprobante PDF.
+     * @param {string} inscripcionId
+     * @returns {Promise<Object>}
+     */
+    async obtenerDatosComprobante(inscripcionId) {
+      try {
+        const { data, error } = await supabase.rpc('obtener_datos_comprobante', {
+          p_inscripcion_id: inscripcionId,
+        })
+
+        if (error) throw error
+        return data
+      } catch (error) {
+        lanzar(error)
+      }
+    },
+
+    /**
+     * Genera y descarga el comprobante de inscripción en PDF.
+     * @param {string} inscripcionId
+     * @returns {Promise<void>}
+     */
+    async descargarComprobante(inscripcionId) {
+      const datos = await this.obtenerDatosComprobante(inscripcionId)
+      const doc = generarComprobantePDF(datos)
+      const inscripcion = datos.inscripcion
+      const filename = `comprobante_${inscripcion.codigo_comprobante || inscripcion.id}.pdf`
+      descargarPDF(doc, filename)
+    },
+
+    /**
+     * Obtiene datos para generar el carné PDF.
+     * @param {string} inscripcionId
+     * @returns {Promise<Object>}
+     */
+    async obtenerDatosCarnet(inscripcionId) {
+      try {
+        const { data, error } = await supabase.rpc('obtener_datos_carnet', {
+          p_inscripcion_id: inscripcionId,
+        })
+
+        if (error) throw error
+        return data
+      } catch (error) {
+        lanzar(error)
+      }
+    },
+
+    /**
+     * Genera y descarga el carné de estudiante en PDF.
+     * @param {string} inscripcionId
+     * @returns {Promise<void>}
+     */
+    async descargarCarnet(inscripcionId) {
+      const datos = await this.obtenerDatosCarnet(inscripcionId)
+      const doc = generarCarnetPDF(datos)
+      const inscripcion = datos.inscripcion
+      const estudiante = datos.estudiante
+      const filename = `carnet_${estudiante.cedula}_${inscripcion.id}.pdf`
+      descargarPDF(doc, filename)
     },
   },
 })
