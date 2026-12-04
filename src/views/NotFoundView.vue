@@ -1,41 +1,43 @@
 <template>
-  <v-container
-    class="not-found-page"
-    fluid
-  >
-    <v-row
-      align="center"
-      justify="center"
+  <v-main>
+    <v-container
+      class="not-found-page"
+      fluid
     >
-      <v-col
-        class="text-center"
-        cols="12"
-        sm="8"
-        md="6"
+      <v-row
+        align="center"
+        justify="center"
       >
-        <v-icon
-          color="primary"
-          size="72"
+        <v-col
+          class="text-center"
+          cols="12"
+          sm="8"
+          md="6"
         >
-          mdi-map-search
-        </v-icon>
-        <h1 class="text-h4 font-weight-bold mt-4">
-          Página no encontrada
-        </h1>
-        <p class="text-body-1 text-medium-emphasis mt-2">
-          La ruta que buscas no existe o fue movida.
-        </p>
-        <v-btn
-          class="mt-6"
-          color="primary"
-          size="large"
-          to="/login"
-        >
-          Volver al inicio
-        </v-btn>
-      </v-col>
-    </v-row>
-  </v-container>
+          <v-icon
+            color="primary"
+            size="72"
+          >
+            mdi-map-search
+          </v-icon>
+          <h1 class="text-h4 font-weight-bold mt-4">
+            Página no encontrada
+          </h1>
+          <p class="text-body-1 text-medium-emphasis mt-2">
+            La ruta que buscas no existe o fue movida.
+          </p>
+          <v-btn
+            class="mt-6"
+            color="primary"
+            size="large"
+            to="/"
+          >
+            Volver al inicio
+          </v-btn>
+        </v-col>
+      </v-row>
+    </v-container>
+  </v-main>
 </template>
 
 <style scoped>

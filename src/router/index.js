@@ -1,28 +1,105 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import LoginView from '@/views/LoginView.vue'
-import NotFoundView from '@/views/NotFoundView.vue'
+import { useAuthStore } from '@/stores/auth'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
       path: '/',
-      redirect: '/login',
+      name: 'home',
+      component: () => import('@/views/RoleHomeView.vue'),
+      meta: { requiresAuth: true },
     },
     {
       path: '/login',
       name: 'login',
-      component: LoginView,
+      component: () => import('@/views/LoginView.vue'),
       meta: { public: true },
+    },
+    {
+      path: '/recuperar',
+      name: 'recuperar',
+      component: () => import('@/views/ForgotPasswordView.vue'),
+      meta: { public: true },
+    },
+    {
+      path: '/restablecer',
+      name: 'restablecer',
+      component: () => import('@/views/ResetPasswordView.vue'),
+      meta: { public: true },
+    },
+    {
+      path: '/app',
+      component: () => import('@/layouts/AppLayout.vue'),
+      meta: { requiresAuth: true },
+      children: [
+        {
+          path: '',
+          redirect: '/',
+        },
+        {
+          path: 'representante',
+          name: 'panel-representante',
+          component: () => import('@/views/PanelView.vue'),
+          meta: { roles: ['representante'] },
+        },
+        {
+          path: 'validador',
+          name: 'panel-validador',
+          component: () => import('@/views/PanelView.vue'),
+          meta: { roles: ['validador'] },
+        },
+        {
+          path: 'coordinador',
+          name: 'panel-coordinador',
+          component: () => import('@/views/PanelView.vue'),
+          meta: { roles: ['coordinador'] },
+        },
+        {
+          path: 'administrador',
+          name: 'panel-administrador',
+          component: () => import('@/views/PanelView.vue'),
+          meta: { roles: ['administrador'] },
+        },
+      ],
     },
     {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
-      component: NotFoundView,
+      component: () => import('@/views/NotFoundView.vue'),
       meta: { public: true },
     },
   ],
   scrollBehavior: () => ({ top: 0 }),
+})
+
+router.beforeEach(async (to) => {
+  const auth = useAuthStore()
+
+  if (!auth.inicializado) {
+    await auth.inicializar()
+  }
+
+  const requiereAuth = to.matched.some(
+    (registro) => registro.meta.requiresAuth,
+  )
+
+  if (to.name === 'login' && auth.estaAutenticado) {
+    return auth.rutaInicio
+  }
+
+  if (requiereAuth && !auth.estaAutenticado) {
+    return {
+      name: 'login',
+      query: { redirect: to.fullPath },
+    }
+  }
+
+  if (to.meta.roles && !to.meta.roles.includes(auth.rol)) {
+    return auth.estaAutenticado ? auth.rutaInicio : { name: 'login' }
+  }
+
+  return true
 })
 
 export default router

@@ -18,6 +18,7 @@ Aplicación web para gestionar la inscripción de estudiantes de bachillerato, c
 - Node.js 20 o superior
 - npm 10 o superior
 - Un proyecto de Supabase configurado
+- Edge Functions `login-cedula` y `recuperar-representante` desplegadas
 
 ## Configuración local
 
@@ -65,20 +66,100 @@ npm run test:run  # Pruebas una sola vez
 npm run lint      # Linter
 ```
 
+## Edge Functions
+
+Las funciones están en `supabase/functions`:
+
+- `login-cedula`
+- `recuperar-representante`
+
+Instrucciones de despliegue en [`supabase/functions/README.md`](supabase/functions/README.md).
+
+## Primer administrador
+
+`public.usuarios.id` no tiene valor por defecto a propósito: debe ser el mismo UUID que `auth.users.id`. El usuario se crea primero en Auth y el trigger `handle_new_user` copia el id y los metadatos hacia `public.usuarios`. No insertes directamente en `public.usuarios` ni en `auth.users`.
+
+### Opción recomendada: Admin API
+
+1. Obtén la clave `service_role` en **Project Settings → API**. No la pongas en `.env.local` ni en el frontend.
+2. Crea el usuario con la Admin API. En PowerShell:
+
+```powershell
+$SUPABASE_URL = "https://tu-proyecto.supabase.co"
+$SERVICE_ROLE = "TU_SERVICE_ROLE"
+
+$body = @{
+  email = "admin@ejemplo.com"
+  password = "UnaPasswordSegura123!"
+  email_confirm = $true
+  user_metadata = @{
+    cedula = "12345678"
+    nombres = "Nombre"
+    apellidos = "Apellido"
+    telefono = "04141234567"
+  }
+} | ConvertTo-Json -Depth 5
+
+Invoke-RestMethod -Method Post `
+  -Uri "$SUPABASE_URL/auth/v1/admin/users" `
+  -Headers @{ apikey = $SERVICE_ROLE; Authorization = "Bearer $SERVICE_ROLE" } `
+  -ContentType "application/json" -Body $body
+```
+
+La Admin API genera el UUID automáticamente. El trigger crea el perfil con `rol = 'representante'`.
+
+3. Verifica el perfil y promuévelo a administrador:
+
+```sql
+do $$
+begin
+  perform set_config('app.admin', 'on', true);
+
+  update public.usuarios
+  set rol = 'administrador',
+      activo = true
+  where correo = 'admin@ejemplo.com';
+end
+$$;
+```
+
+El `set_config` es necesario porque `trg_proteger_usuario` bloquea cambios de `rol`, `cedula`, `activo` y `correo` sin esa marca.
+
+### Si el dashboard muestra User Metadata
+
+También puedes usar **Authentication → Users → Add user** y llenar el JSON de **User Metadata** con `cedula`, `nombres`, `apellidos` y `telefono`. Si el formulario no muestra ese campo, usa la Admin API.
+
+> El registro público (`disable_signup`) está habilitado por defecto. Desactívalo en **Authentication → Providers → Email** cuando ya no necesites crear cuentas desde el cliente; los administradores pueden seguir creando usuarios con la Admin API.
+
 ## Estructura
 
 ```text
 src/
+  layouts/      Layout principal con navegación
   lib/          Cliente de Supabase
-  router/       Rutas de la aplicación
+  router/       Rutas y guards por rol
+  stores/       Estado de autenticación con Pinia
   utils/        Utilidades compartidas
-  views/        Vistas
+  views/        Vistas de login, recuperación y paneles
   App.vue       Componente raíz
   main.js       Punto de entrada
   style.css     Estilos globales
+
+supabase/
+  functions/    Edge Functions de autenticación y recuperación
 ```
 
 ## Estado actual
 
-- Sprint 0 completado: scaffold limpio, dependencias base, Vuetify, Pinia, Supabase, router mínimo, ESLint y Vitest.
-- Sprint 1 pendiente: autenticación por cédula, recuperación de contraseña, stores de sesión y guards por rol.
+- Sprint 0 completado: scaffold, dependencias, Vuetify, Pinia, Supabase, router, ESLint y Vitest.
+- Sprint 1 completado:
+  - Login por cédula mediante Edge Function.
+  - Store de autenticación.
+  - Sesión persistente y cierre de sesión.
+  - Guards por rol.
+  - Layout principal.
+  - Paneles iniciales por rol.
+  - Recuperación de contraseña para representantes.
+  - Recuperación por correo para validador, coordinador y administrador.
+  - Pantalla de nueva contraseña para enlaces de recuperación.
+- Sprint 2 pendiente: períodos académicos, ventanas de inscripción y secciones.
