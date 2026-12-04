@@ -48,6 +48,31 @@ const menuItems = computed(() => {
     )
   }
 
+  if (auth.rol === 'validador') {
+    items.push(
+      {
+        title: 'Inscripciones pendientes',
+        icon: 'mdi-clipboard-check',
+        to: '/app/validador/inscripciones',
+      },
+    )
+  }
+
+  if (auth.rol === 'coordinador') {
+    items.push(
+      {
+        title: 'Revisión académica',
+        icon: 'mdi-school-outline',
+        to: '/app/coordinador/revision',
+      },
+      {
+        title: 'Secciones y cupos',
+        icon: 'mdi-seat',
+        to: '/app/coordinador/secciones',
+      },
+    )
+  }
+
   if (auth.rol === 'administrador') {
     items.push(
       {

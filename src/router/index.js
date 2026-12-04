@@ -76,9 +76,45 @@ const router = createRouter({
           meta: { roles: ['validador'] },
         },
         {
+          path: 'validador/inscripciones',
+          name: 'validador-inscripciones',
+          component: () => import('@/views/validador/InscripcionesPendientesView.vue'),
+          meta: { roles: ['validador'] },
+        },
+        {
+          path: 'validador/inscripciones/:inscripcionId',
+          name: 'validador-inscripcion',
+          component: () => import('@/views/validador/SorteoSeccionView.vue'),
+          meta: { roles: ['validador'] },
+        },
+        {
           path: 'coordinador',
           name: 'panel-coordinador',
           component: () => import('@/views/PanelView.vue'),
+          meta: { roles: ['coordinador'] },
+        },
+        {
+          path: 'coordinador/revision',
+          name: 'coordinador-revision',
+          component: () => import('@/views/coordinador/RevisionAcademicaView.vue'),
+          meta: { roles: ['coordinador'] },
+        },
+        {
+          path: 'coordinador/inscripciones/:inscripcionId',
+          name: 'coordinador-inscripcion',
+          component: () => import('@/views/coordinador/CambioSeccionView.vue'),
+          meta: { roles: ['coordinador'] },
+        },
+        {
+          path: 'coordinador/secciones',
+          name: 'coordinador-secciones',
+          component: () => import('@/views/coordinador/SeccionesCuposView.vue'),
+          meta: { roles: ['coordinador'] },
+        },
+        {
+          path: 'coordinador/cambiar-seccion/:inscripcionId',
+          name: 'coordinador-cambiar-seccion',
+          component: () => import('@/views/coordinador/CambioSeccionView.vue'),
           meta: { roles: ['coordinador'] },
         },
         {

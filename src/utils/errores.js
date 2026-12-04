@@ -35,13 +35,10 @@ const MENSAJES_REGLA = Object.freeze({
     'La inscripción todavía no tiene la revisión académica aprobada.',
   REVISION_YA_PROCESADA:
     'La revisión académica de esta inscripción ya fue procesada.',
-  NO_AUTORIZADO: 'No tienes permisos para realizar esta acción.',
-  NO_PUEDES_CAMBIAR_TU_ACCESO:
-    'No puedes quitarte el rol de administrador ni desactivar tu propia cuenta.',
-  ULTIMO_ADMINISTRADOR:
-    'Debe existir al menos un administrador activo en el sistema.',
-  USUARIO_NO_EXISTE: 'El usuario indicado no existe.',
-  ESTADO_OBLIGATORIO: 'Debes indicar si el usuario está activo.',
+  COLEGIO_ANTERIOR_OBLIGATORIO:
+    'El colegio anterior es obligatorio para nuevo ingreso de 2do año en adelante.',
+  REPRESENTANTE_INCONSISTENTE:
+    'El representante de la inscripción no coincide con el estudiante.',
   PERIODO_NO_EXISTE: 'El período académico no existe.',
   PERIODO_NO_ACTIVO:
     'El período académico debe estar activo para realizar esta operación.',
@@ -66,6 +63,10 @@ const MENSAJES_REGLA = Object.freeze({
   CAMPO_PROTEGIDO: 'No puedes modificar ese campo directamente.',
   CAMPO_PROTEGIDO_SOLO_RPC:
     'Ese cambio debe realizarse mediante la acción correspondiente.',
+  ULTIMO_ADMINISTRADOR:
+    'Debe existir al menos un administrador activo en el sistema.',
+  NO_PUEDES_CAMBIAR_TU_ACCESO:
+    'No puedes quitarte el rol de administrador ni desactivar tu propia cuenta.',
 })
 
 /**

@@ -35,14 +35,14 @@ const MODULOS = {
       title: 'Inscripciones pendientes',
       description:
         'Revisa inscripciones con aprobación académica y valida documentos.',
-      sprint: 'Sprint 6',
+      to: '/app/validador/inscripciones',
     },
     {
       icon: 'mdi-shuffle-variant',
       title: 'Sorteo de sección',
       description:
         'Asigna una sección aleatoria respetando la capacidad disponible.',
-      sprint: 'Sprint 6',
+      to: '/app/validador/inscripciones',
     },
   ],
   coordinador: [
@@ -51,14 +51,14 @@ const MODULOS = {
       title: 'Revisión académica',
       description:
         'Aprueba o rechaza la elegibilidad académica de las inscripciones.',
-      sprint: 'Sprint 6',
+      to: '/app/coordinador/revision',
     },
     {
       icon: 'mdi-seat',
       title: 'Secciones y cupos',
       description:
         'Consulta la ocupación de las secciones y cambia estudiantes de sección.',
-      sprint: 'Sprint 7',
+      to: '/app/coordinador/secciones',
     },
   ],
   administrador: [
@@ -137,6 +137,14 @@ const saludo = computed(() => {
       <template v-else-if="auth.rol === 'representante'">
         Sprint 4 completado: registra estudiantes, crea inscripciones y
         sube documentos (PDF/JPG/PNG ≤5 MB) desde el detalle de cada inscripción.
+      </template>
+      <template v-else-if="auth.rol === 'validador'">
+        Sprint 5 completado: revisa inscripciones pendientes, valida documentos
+        y asigna secciones por sorteo o manual.
+      </template>
+      <template v-else-if="auth.rol === 'coordinador'">
+        Sprint 5 completado: aprueba/rechaza revisión académica y gestiona
+        cambios de sección con control de cupo.
       </template>
       <template v-else>
         Sprint 1 completado: autenticación por cédula, sesión, recuperación y

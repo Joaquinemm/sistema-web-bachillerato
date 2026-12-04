@@ -199,4 +199,10 @@ supabase/
   - Validación de aplicabilidad por año y tipo de ingreso (constancia primaria solo 1er año, notas colegio anterior solo nuevo ingreso 2do+).
   - Bloqueo en estados no editables (pendiente, inscrito, anulada).
   - Edge Functions: `subir-documento` (FormData + Storage + RPC) y `url-documento` (signed URL).
-- Sprint 5 pendiente: revisión académica (validador/coordinador) y sorteo de sección.
+- Sprint 5 completado:
+  - **Validador**: lista de inscripciones pendientes con filtros, detalle con documentos, validación (asigna sección aleatoria vía sorteo), observación con motivo, asignación manual de sección con control de cupo.
+  - **Coordinador**: revisión académica (aprobar/rechazar con motivo ≥10 chars), cambio de sección para inscripciones ya inscritas con control de cupo y motivo, panel de secciones y cupos por año con ocupación visual.
+  - Store unificado `validador` con RPCs: `asignar_seccion_aleatoria`, `observar_inscripcion`, `aprobar_academico`, `rechazar_academico`, `cambiar_seccion`, `obtenerSeccionesDisponibles`.
+  - Vistas: `InscripcionesPendientesView`, `SorteoSeccionView` (validador); `RevisionAcademicaView`, `CambioSeccionView`, `SeccionesCuposView` (coordinador).
+  - Menú lateral y Panel actualizados para ambos roles.
+- Sprint 6 pendiente: generación de PDFs (comprobante y carnet) y anulación de inscripciones.
