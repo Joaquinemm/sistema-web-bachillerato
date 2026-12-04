@@ -44,6 +44,26 @@ const router = createRouter({
           meta: { roles: ['representante'] },
         },
         {
+          path: 'representante/estudiantes',
+          name: 'representante-estudiantes',
+          component: () => import('@/views/representante/EstudiantesView.vue'),
+          meta: { roles: ['representante'] },
+        },
+        {
+          path: 'representante/inscripciones',
+          name: 'representante-inscripciones',
+          component: () =>
+            import('@/views/representante/InscripcionesView.vue'),
+          meta: { roles: ['representante'] },
+        },
+        {
+          path: 'representante/inscripciones/:inscripcionId',
+          name: 'representante-inscripcion',
+          component: () =>
+            import('@/views/representante/InscripcionDetalleView.vue'),
+          meta: { roles: ['representante'] },
+        },
+        {
           path: 'validador',
           name: 'panel-validador',
           component: () => import('@/views/PanelView.vue'),

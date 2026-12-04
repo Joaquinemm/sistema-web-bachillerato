@@ -139,9 +139,9 @@ src/
   layouts/      Layout principal con navegación
   lib/          Cliente de Supabase
   router/       Rutas y guards por rol
-  stores/       Estado de autenticación, configuración académica y usuarios
-  utils/        Utilidades compartidas (fechas, errores, roles, cédula)
-  views/        Vistas de login, recuperación, paneles y administración
+  stores/       Estado de autenticación, académico, estudiantes e inscripciones
+  utils/        Utilidades compartidas (fechas, errores, roles, cédula, inscripciones)
+  views/        Vistas de login, recuperación, paneles, administración y representante
   App.vue       Componente raíz
   main.js       Punto de entrada
   style.css     Estilos globales
@@ -170,4 +170,11 @@ supabase/
   - Generación de secciones A–E por año y supervisión de cupos.
   - Edición de la capacidad de cada sección.
   - Gestión de usuarios: creación, roles, activación y restablecimiento de contraseña.
-- Sprint 3 pendiente: registro de estudiantes e inscripciones por parte del representante.
+- Sprint 3 completado:
+  - Registro de estudiantes asociados al representante (CRUD completo).
+  - Creación de inscripciones en estado borrador con año, tipo de ingreso y colegio anterior.
+  - Actualización de datos académicos de la inscripción (solo en borrador u observada).
+  - Envío de inscripción a revisión con validación de documentos obligatorios según año y tipo de ingreso.
+  - Detalle de inscripción con estados, historial de cambios y lista de documentos requeridos.
+  - Validación de documentos: cédula y partida de nacimiento del estudiante, cédula y foto del representante, foto del estudiante, constancia de primaria (solo 1er año), notas del colegio anterior (nuevo ingreso 2do año en adelante).
+- Sprint 4 pendiente: carga y gestión de documentos.

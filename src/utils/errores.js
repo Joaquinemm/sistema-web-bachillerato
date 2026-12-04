@@ -8,6 +8,33 @@ const MENSAJES_CODIGO = Object.freeze({
 })
 
 const MENSAJES_REGLA = Object.freeze({
+  ESTUDIANTE_NO_AUTORIZADO:
+    'Ese estudiante no está asociado a tu representación.',
+  ESTUDIANTE_NO_EXISTE: 'El estudiante indicado no existe.',
+  YA_EXISTE_INSCRIPCION_VIGENTE:
+    'Ese estudiante ya tiene una inscripción vigente en este período.',
+  INSCRIPCION_NO_ENCONTRADA: 'La inscripción indicada no existe.',
+  INSCRIPCION_BLOQUEADA:
+    'La inscripción ya fue enviada y no puede modificarse directamente.',
+  ESTADO_INVALIDO:
+    'La inscripción no está en un estado que permita esa acción.',
+  FUERA_DE_LAPSO:
+    'La inscripción está fuera del lapso de inscripción habilitado.',
+  SOLO_INSCRITOS:
+    'Solo las inscripciones ya aceptadas pueden cambiar de sección.',
+  CUPOS_AGOTADOS: 'No quedan cupos disponibles en las secciones de ese año.',
+  SECCIONES_NO_GENERADAS:
+    'El período todavía no tiene secciones generadas.',
+  SECCION_INCOMPATIBLE:
+    'La sección elegida no corresponde al año escolar de la inscripción.',
+  DOCUMENTOS_FALTANTES:
+    'Faltan documentos obligatorios para enviar la inscripción.',
+  DOCUMENTO_NO_APLICA:
+    'Ese documento no aplica para el año o tipo de ingreso de la inscripción.',
+  REVISION_ACADEMICA_PENDIENTE:
+    'La inscripción todavía no tiene la revisión académica aprobada.',
+  REVISION_YA_PROCESADA:
+    'La revisión académica de esta inscripción ya fue procesada.',
   NO_AUTORIZADO: 'No tienes permisos para realizar esta acción.',
   NO_PUEDES_CAMBIAR_TU_ACCESO:
     'No puedes quitarte el rol de administrador ni desactivar tu propia cuenta.',
@@ -71,6 +98,11 @@ export function mensajeError(
 
   if (mensaje.includes('secciones_check')) {
     return 'La capacidad no puede ser menor que la cantidad de estudiantes ya inscritos.'
+  }
+
+  if (mensaje.startsWith('DOCUMENTOS_FALTANTES:')) {
+    const detalle = mensaje.replace('DOCUMENTOS_FALTANTES:', '').trim()
+    return `Faltan documentos obligatorios: ${detalle}.`
   }
 
   const codigo = error?.code ?? error?.status
