@@ -17,6 +17,12 @@ const router = createRouter({
       meta: { public: true },
     },
     {
+      path: '/registro',
+      name: 'registro',
+      component: () => import('@/views/RegisterView.vue'),
+      meta: { public: true },
+    },
+    {
       path: '/recuperar',
       name: 'recuperar',
       component: () => import('@/views/ForgotPasswordView.vue'),

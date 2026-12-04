@@ -124,7 +124,7 @@ async function iniciarSesion() {
                 :rules="reglasPassword"
               />
 
-              <div class="d-flex justify-end mb-4">
+              <div class="d-flex justify-space-between mb-4">
                 <v-btn
                   color="primary"
                   size="small"
@@ -132,6 +132,14 @@ async function iniciarSesion() {
                   variant="text"
                 >
                   ¿Olvidaste tu contraseña?
+                </v-btn>
+                <v-btn
+                  color="primary"
+                  size="small"
+                  to="/registro"
+                  variant="text"
+                >
+                  Crear cuenta
                 </v-btn>
               </div>
 

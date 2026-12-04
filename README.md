@@ -132,6 +132,18 @@ También puedes usar **Authentication → Users → Add user** y llenar el JSON 
 
 > El registro público (`disable_signup`) está habilitado por defecto. Desactívalo en **Authentication → Providers → Email** cuando ya no necesites crear cuentas desde el cliente; los administradores pueden seguir creando usuarios con la Admin API.
 
+## Auto-registro de representantes
+
+Los representantes pueden crear su propia cuenta sin intervención del administrador:
+
+1. Accede a `/registro` (enlace "Crear cuenta" en la pantalla de login).
+2. Completa: cédula, nombres, apellidos, teléfono (opcional), correo y contraseña.
+3. El sistema crea el usuario en Supabase Auth con los metadatos (`cedula`, `nombres`, `apellidos`, `telefono`).
+4. El trigger `handle_new_user` crea automáticamente el perfil en `public.usuarios` con `rol = 'representante'`.
+5. Supabase envía un correo de confirmación. Tras confirmar, el representante inicia sesión con su cédula y contraseña en `/login`.
+
+> **Importante**: Habilita **Enable email confirmations** en *Authentication → Providers → Email* para que el flujo de confirmación funcione. Si usas `mailer_autoconfirm = true` en desarrollo, el usuario queda confirmado al instante.
+
 ## Estructura
 
 ```text
