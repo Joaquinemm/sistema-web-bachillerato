@@ -25,8 +25,8 @@ const MODULOS = {
       icon: 'mdi-file-document-multiple',
       title: 'Documentos',
       description:
-        'Carga y reemplaza los documentos requeridos para la inscripción.',
-      sprint: 'Sprint 4',
+        'Carga y reemplaza los documentos requeridos para cada inscripción.',
+      to: '/app/representante/inscripciones',
     },
   ],
   validador: [
@@ -135,9 +135,8 @@ const saludo = computed(() => {
         inscripción, secciones y usuarios.
       </template>
       <template v-else-if="auth.rol === 'representante'">
-        Sprint 3 completado: registra a tus estudiantes y crea sus
-        inscripciones como borrador. La carga de documentos estará disponible
-        en el siguiente sprint.
+        Sprint 4 completado: registra estudiantes, crea inscripciones y
+        sube documentos (PDF/JPG/PNG ≤5 MB) desde el detalle de cada inscripción.
       </template>
       <template v-else>
         Sprint 1 completado: autenticación por cédula, sesión, recuperación y

@@ -3,6 +3,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAcademicoStore } from '@/stores/academico'
 import { useInscripcionesStore } from '@/stores/inscripciones'
+import { supabase } from '@/lib/supabase'
 import { formatearFechaHora } from '@/utils/fechas'
 import {
   TIPOS_INGRESO,
@@ -15,6 +16,7 @@ import {
   etiquetaEstadoAcademico,
   etiquetaEstadoInscripcion,
   iconoDocumento,
+  etiquetaDocumento,
 } from '@/utils/inscripciones'
 
 const route = useRoute()
@@ -30,6 +32,11 @@ const form = reactive({
   tipoIngreso: TIPOS_INGRESO.NUEVO_INGRESO,
   colegioAnterior: '',
 })
+
+// Estado para subida de documentos
+const subiendoDocumento = ref(null)
+const dialogoSubida = ref(false)
+const tipoSubiendo = ref('')
 
 const ACCIONES_HISTORIAL = {
   creacion: { titulo: 'Inscripción creada', color: 'grey', icon: 'mdi-plus' },
@@ -96,6 +103,9 @@ const documentoVigente = (tipo) =>
   inscripcionesStore.documentos.find(
     (documento) => documento.tipo === tipo && documento.es_vigente,
   ) ?? null
+
+const documentoHistorial = (tipo) =>
+  inscripcionesStore.documentos.filter((d) => d.tipo === tipo)
 
 const puedeEnviar = computed(
   () => editable.value && faltantes.value.length === 0,
@@ -172,6 +182,72 @@ function volver() {
 function nombreActor(evento) {
   const actor = evento.actor
   return actor ? `${actor.nombres} ${actor.apellidos}` : 'Sistema'
+}
+
+// ===== DOCUMENTOS =====
+
+function abrirSubida(tipo) {
+  if (!editable.value) return
+  tipoSubiendo.value = tipo
+  dialogoSubida.value = true
+}
+
+async function subirDocumento(file) {
+  const tipo = tipoSubiendo.value
+  if (!tipo || !inscripcion.value) return
+
+  subiendoDocumento.value = tipo
+  limpiarMensajes()
+
+  try {
+    const formData = new FormData()
+    formData.append('file', file)
+    formData.append('inscripcion_id', inscripcion.value.id)
+    formData.append('tipo', tipo)
+
+    const { data, error } = await supabase.functions.invoke('subir-documento', {
+      body: formData,
+    })
+
+    if (error) {
+      const msg = error.context
+      const body = await msg?.json?.()
+      throw new Error(body?.error || 'Error subiendo documento')
+    }
+
+    if (data?.error) throw new Error(data.error)
+
+    exito.value = `Documento "${etiquetaDocumento(tipo)}" subido correctamente.`
+    await inscripcionesStore.cargarDetalle(inscripcion.value.id)
+    dialogoSubida.value = false
+  } catch (e) {
+    error.value = e.message
+  } finally {
+    subiendoDocumento.value = null
+  }
+}
+
+async function descargarDocumento(documento) {
+  limpiarMensajes()
+  try {
+    const { data, error } = await supabase.functions.invoke('url-documento', {
+      body: { documento_id: documento.id, expires_in: 3600 },
+    })
+
+    if (error) throw new Error(await error.context?.json?.()?.error ?? 'Error generando URL')
+    if (data?.error) throw new Error(data.error)
+
+    // Abrir en nueva pestaña
+    window.open(data.url, '_blank')
+  } catch (e) {
+    error.value = e.message
+  }
+}
+
+function puedeSubir(_tipo) {
+  if (!editable.value) return false
+  // Permitir reemplazar documentos ya subidos
+  return true
 }
 
 onMounted(() => {
@@ -388,18 +464,6 @@ watch(
               </v-btn>
             </v-card-actions>
           </v-card>
-
-          <v-alert
-            v-if="editable && faltantes.length > 0"
-            class="mb-4"
-            density="comfortable"
-            type="info"
-            variant="tonal"
-          >
-            Para enviar la inscripción a revisión debes cargar los documentos
-            obligatorios. La carga de documentos estará disponible en el
-            siguiente sprint.
-          </v-alert>
         </v-col>
 
         <v-col
@@ -426,26 +490,66 @@ watch(
                 </v-list-item-title>
 
                 <template #append>
-                  <v-chip
-                    v-if="documentoVigente(documento.tipo)"
-                    color="success"
-                    size="small"
-                    variant="tonal"
-                  >
-                    Cargado
-                  </v-chip>
-                  <v-chip
-                    v-else
-                    color="grey"
-                    size="small"
-                    variant="tonal"
-                  >
-                    Pendiente
-                  </v-chip>
+                  <div class="d-flex align-center ga-2">
+                    <v-chip
+                      v-if="documentoVigente(documento.tipo)"
+                      color="success"
+                      size="small"
+                      variant="tonal"
+                    >
+                      Cargado v{{ documentoVigente(documento.tipo).version }}
+                    </v-chip>
+                    <v-chip
+                      v-else
+                      color="grey"
+                      size="small"
+                      variant="tonal"
+                    >
+                      Pendiente
+                    </v-chip>
+
+                    <v-btn
+                      v-if="puedeSubir(documento.tipo)"
+                      icon="mdi-upload"
+                      size="x-small"
+                      variant="text"
+                      @click="abrirSubida(documento.tipo)"
+                      :disabled="subiendoDocumento === documento.tipo"
+                    />
+                    <v-btn
+                      v-if="documentoVigente(documento.tipo)"
+                      icon="mdi-eye"
+                      size="x-small"
+                      variant="text"
+                      @click="descargarDocumento(documentoVigente(documento.tipo))"
+                    />
+                  </div>
                 </template>
+
+                <!-- Historial de versiones del documento -->
+                <v-list-item
+                  v-if="documentoHistorial(documento.tipo).length > 1"
+                  class="pl-16"
+                >
+                  <v-list-item-title class="text-caption text-medium-emphasis">
+                    Versiones:
+                    {{ documentoHistorial(documento.tipo).map(d => `v${d.version}`).join(', ') }}
+                  </v-list-item-title>
+                </v-list-item>
               </v-list-item>
             </v-list>
           </v-card>
+
+          <v-alert
+            v-if="editable && faltantes.length > 0"
+            class="mb-4"
+            density="comfortable"
+            type="info"
+            variant="tonal"
+          >
+            Para enviar la inscripción a revisión debes cargar los documentos
+            obligatorios faltantes.
+          </v-alert>
 
           <v-card
             rounded="lg"
@@ -504,5 +608,68 @@ watch(
     >
       No se encontró la inscripción solicitada.
     </v-alert>
+
+    <!-- Diálogo subida documento -->
+    <v-dialog
+      v-model="dialogoSubida"
+      max-width="500"
+      persistent
+    >
+      <v-card>
+        <v-card-title>
+          Subir {{ etiquetaDocumento(tipoSubiendo) }}
+        </v-card-title>
+
+        <v-card-text>
+          <v-file-input
+            v-model="archivoSeleccionado"
+            :accept="'.pdf,.jpg,.jpeg,.png'"
+            :max-size="5242880"
+            :loading="subiendoDocumento === tipoSubiendo"
+            label="Selecciona un archivo (PDF, JPG, PNG, máx. 5 MB)"
+            prepend-icon="mdi-file-upload"
+            show-size
+            truncate-length="25"
+          >
+            <template #append>
+              <v-btn
+                v-if="archivoSeleccionado"
+                color="primary"
+                :loading="subiendoDocumento === tipoSubiendo"
+                @click="subirDocumento(archivoSeleccionado)"
+              >
+                Subir
+              </v-btn>
+            </template>
+          </v-file-input>
+
+          <div class="text-caption text-medium-emphasis mt-2">
+            Tipos permitidos: PDF, JPEG, PNG · Tamaño máximo: 5 MB
+          </div>
+        </v-card-text>
+
+        <v-card-actions>
+          <v-spacer />
+          <v-btn variant="text" @click="dialogoSubida = false">
+            Cancelar
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </v-container>
 </template>
+
+<script>
+export default {
+  data() {
+    return {
+      archivoSeleccionado: null,
+    }
+  },
+  watch: {
+    dialogoSubida(val) {
+      if (!val) this.archivoSeleccionado = null
+    },
+  },
+}
+</script>
