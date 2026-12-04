@@ -33,6 +33,21 @@ const menuItems = computed(() => {
     },
   ]
 
+  if (auth.rol === 'representante') {
+    items.push(
+      {
+        title: 'Mis estudiantes',
+        icon: 'mdi-account-school',
+        to: '/app/representante/estudiantes',
+      },
+      {
+        title: 'Mis inscripciones',
+        icon: 'mdi-file-document-multiple',
+        to: '/app/representante/inscripciones',
+      },
+    )
+  }
+
   if (auth.rol === 'administrador') {
     items.push(
       {

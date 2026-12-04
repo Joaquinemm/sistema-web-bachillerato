@@ -11,15 +11,15 @@ const MODULOS = {
       icon: 'mdi-account-plus',
       title: 'Nueva inscripción',
       description:
-        'Registra un estudiante y completa sus datos personales.',
-      sprint: 'Sprint 3',
+        'Crea la inscripción de uno de tus estudiantes registrados.',
+      to: '/app/representante/inscripciones',
     },
     {
       icon: 'mdi-account-group',
       title: 'Mis estudiantes',
       description:
-        'Consulta los estudiantes asociados a tu representación.',
-      sprint: 'Sprint 3',
+        'Consulta y administra los estudiantes asociados a tu representación.',
+      to: '/app/representante/estudiantes',
     },
     {
       icon: 'mdi-file-document-multiple',
@@ -133,6 +133,11 @@ const saludo = computed(() => {
       <template v-if="auth.rol === 'administrador'">
         Sprint 2 completado: ya puedes configurar períodos, ventanas de
         inscripción, secciones y usuarios.
+      </template>
+      <template v-else-if="auth.rol === 'representante'">
+        Sprint 3 completado: registra a tus estudiantes y crea sus
+        inscripciones como borrador. La carga de documentos estará disponible
+        en el siguiente sprint.
       </template>
       <template v-else>
         Sprint 1 completado: autenticación por cédula, sesión, recuperación y
